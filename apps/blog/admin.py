@@ -248,7 +248,17 @@ class PostAdmin(ModelAdmin):
         self._set_status(request, drafts, Post.StatusType.PUBLISHED)
         return self._after_list_action(request)
 
-    @action(description="Open this post's comments", permissions=["blog.view_comment"])
+    def has_view_comments_permission(
+        self,
+        request: HttpRequest,
+        obj: Post | str | None = None,
+    ) -> bool:
+        return request.user.has_perm("blog.view_comment")
+
+    @action(
+    description="Open this post's comments",
+    permissions=["view_comments"],
+)
     def open_comments(
         self, request: HttpRequest, object_id: str
     ) -> HttpResponseRedirect:
