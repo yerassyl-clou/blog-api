@@ -2,12 +2,14 @@ from pathlib import Path
 
 from django.urls import reverse_lazy
 
-from settings.conf import *
+from settings import conf
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+SECRET_KEY = conf.SECRET_KEY
+ENV_ID = conf.ENV_ID
+REST_FRAMEWORK = conf.REST_FRAMEWORK
+SIMPLE_JWT = conf.SIMPLE_JWT
+
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-# Application definition
 
 DJANGO_AND_THIRD_PARTY = [
     "unfold",
@@ -19,6 +21,7 @@ DJANGO_AND_THIRD_PARTY = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework"
 ]
 
 CUSTOM_APPS = [
@@ -155,6 +158,14 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": conf.REDIS_URL,
+    }
+}
+
+
 # Internationalization
 # https://docs.djangoproject.com/en/4.0/topics/i18n/
 
@@ -176,3 +187,12 @@ STATIC_URL = "static/"
 # https://docs.djangoproject.com/en/4.0/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# ----------------------------------------------
+CELERY_BROKER_URL = conf.REDIS_URL
+CELERY_RESULT_BACKEND = CELERY_BROKER_URL
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_TIMEZONE = TIME_ZONE

@@ -43,3 +43,40 @@ Django course project for a blog.
 --number    Specify the query number to execute.
 --sql       Display the actual SQL query.
 ```
+
+## API
+
+Base URL: 'http://127.0.0.1:8000'
+
+### Authentications endpoints
+
+| Method  | Endpoint                       | Access    |
+| ------- | ------------------------------ | --------- |
+| `POST`  | `/api/auths/v1/users/register` | everyone  |
+| `POST`  | `/api/auths/v1/users/login`    | everyone  |
+| `POST`  | `/api/auths/v1/token/refresh`  | everyone  |
+| `GET`   | `/api/auths/v1/users/me`       | logged in |
+| `PATCH` | `/api/auths/v1/users/me`       | logged in |
+
+### Blog Endpoints
+
+| Method   | URL                                | Who                 |
+| -------- | ---------------------------------- | ------------------- |
+| `GET`    | `/api/blog/v1/categories`          | everyone            |
+| `GET`    | `/api/blog/v1/tags`                | everyone            |
+| `GET`    | `/api/blog/v1/posts`               | everyone            |
+| `POST`   | `/api/blog/v1/posts`               | logged in           |
+| `GET`    | `/api/blog/v1/posts/<id>`          | everyone            |
+| `PATCH`  | `/api/blog/v1/posts/<id>`          | the author          |
+| `DELETE` | `/api/blog/v1/posts/<id>`          | the author or staff |
+| `GET`    | `/api/blog/v1/posts/<id>/comments` | everyone            |
+| `POST`   | `/api/blog/v1/posts/<id>/comments` | logged in           |
+
+### Redis
+
+Categories and tags are cached for 10 minutes.
+The first request reads data from db, and next requests use the cache.
+
+### Celery
+
+When user comments on another user's post, celery sends a notification email to the post author
